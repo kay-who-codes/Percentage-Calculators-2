@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➗ Percentage Calculators</title>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --bg-dark: #131313;
+            --text-light: #E0E0E0;
+            --text-white: #FFFFFF;
+            --primary-accent: #16c4fe;
+            --secondary-accent: #f3ff4d;
+            --card-bg: #1e1e1e;
+            --input-bg: #2a2a2a;
+            --input-border: #3a3a3a;
+            --input-focus: var(--primary-accent);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --category-bg: #252525;
+        }
+
+        /* Global Resets and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            color: var(--text-white);
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            opacity: 0.8;
+        }
+
+        /* Main Content Container */
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: var(--text-white);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .label-icon {
+            color: var(--primary-accent);
+            font-size: 1.2rem;
+        }
+
+        input[type="number"] {
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-white);
+            padding: 1rem 1.25rem;
+            font-size: clamp(1rem, 2.5vw, 1.125rem);
+            transition: all 0.3s ease;
+            min-height: 48px;
+            width: 100%;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(22, 196, 254, 0.1);
+            transform: scale(1.02);
+        }
+
+        input[type="number"]::placeholder {
+            color: rgba(224, 224, 224, 0.3);
+        }
+
+        /* Results Section */
+        .results-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            box-shadow: 0 8px 32px var(--shadow);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .results-section h2 {
+            color: var(--text-white);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .results-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            border-radius: 2px;
+        }
+
+        /* Category Section */
+        .category-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .category-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.25rem;
+            background: var(--category-bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-accent);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-header:hover {
+            background: var(--input-bg);
+            transform: translateX(4px);
+        }
+
+        .category-icon {
+            font-size: 1.5rem;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .category-title {
+            color: var(--text-white);
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .category-count {
+            background: var(--primary-accent);
+            color: var(--bg-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-accent);
+            transition: all 0.3s ease;
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-card:hover {
+            transform: translateX(4px);
+            border-left-color: var(--secondary-accent);
+            box-shadow: 0 4px 20px rgba(22, 196, 254, 0.2);
+        }
+
+        .result-card h3 {
+            color: var(--primary-accent);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            color: var(--text-white);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .result-formula {
+            color: var(--text-light);
+            font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+            margin-top: 0.5rem;
+            opacity: 0.7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-description {
+            color: var(--text-light);
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            margin-top: 0.5rem;
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--primary-accent);
+        }
+
+        .empty-state p {
+            font-size: clamp(1rem, 2vw, 1.125rem);
+        }
+
+        /* Stats Summary */
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--category-bg);
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            color: var(--primary-accent);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-light);
+            opacity: 0.6;
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+
+            header {
+                padding: 1.5rem 0.5rem;
+            }
+
+            .input-section,
+            .results-section {
+                padding: 1.5rem;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .result-card {
+                padding: 1.25rem;
+            }
+
+            .category-header {
+                padding: 0.75rem 1rem;
+            }
+
+            .stats-summary {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .results-section h2 {
+                margin-bottom: 1rem;
+            }
+
+            .result-card {
+                padding: 1rem;
+            }
+
+            .stats-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Remove number input arrows for cleaner look */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Highlight for special values */
+        .result-value.positive {
+            color: #4ade80;
+        }
+
+        .result-value.negative {
+            color: #f87171;
+        }
+
+        .result-value.neutral {
+            color: var(--text-white);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Percentage Calculators</h1>
+        <p>Comprehensive percentage analysis between two numbers in real-time</p>
+    </header>
+
+    <main>
+        <section class="input-section">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label for="number1">
+                        <span class="label-icon">①</span>
+                        First Number
+                    </label>
+                    <input 
+                        type="number" 
+                        id="number1" 
+                        placeholder="Enter first number..."
+                        step="any"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="input-wrapper">
+                    <label for="number2">
+                        <span class="label-icon">②</span>
+                        Second Number
+                    </label>
+                    <input 
+                        type="number" 
+                        id="number2" 
+                        placeholder="Enter second number..."
+                        step="any"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section">
+            <h2>Results</h2>
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📊</div>
+                    <p>Enter two numbers above to see comprehensive percentage calculations</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; Kay</p>
+    </footer>
+
+    <script>
+        // Get input elements
+        const number1Input = document.getElementById('number1');
+        const number2Input = document.getElementById('number2');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Function to format numbers
+        function formatNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return 'N/A';
+            
+            // Round to 6 decimal places and remove trailing zeros
+            const rounded = Math.round(num * 1000000) / 1000000;
+            return rounded.toLocaleString('en-US', { maximumFractionDigits: 6 });
+        }
+
+        // Function to determine value class
+        function getValueClass(num) {
+            if (num > 0) return 'positive';
+            if (num < 0) return 'negative';
+            return 'neutral';
+        }
+
+        // Function to calculate and display results
+        function calculatePercentages() {
+            const num1 = parseFloat(number1Input.value);
+            const num2 = parseFloat(number2Input.value);
+
+            // Check if both inputs are valid numbers
+            if (isNaN(num1) || isNaN(num2) || number1Input.value === '' || number2Input.value === '') {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <p>Enter two numbers above to see comprehensive percentage calculations</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Create categories object
+            const categories = {
+                basicPercentages: {
+                    title: 'Basic Percentages',
+                    icon: '📊',
+                    calculations: []
+                },
+                percentageChange: {
+                    title: 'Percentage Change & Growth',
+                    icon: '📈',
+                    calculations: []
+                },
+                ratiosAndProportions: {
+                    title: 'Ratios & Proportions',
+                    icon: '⚖️',
+                    calculations: []
+                },
+                basicArithmetic: {
+                    title: 'Basic Arithmetic',
+                    icon: '🔢',
+                    calculations: []
+                },
+                advancedCalculations: {
+                    title: 'Advanced Calculations',
+                    icon: '🧮',
+                    calculations: []
+                },
+                comparisons: {
+                    title: 'Comparisons & Differences',
+                    icon: '🔍',
+                    calculations: []
+                }
+            };
+
+            // BASIC PERCENTAGES
+            if (num2 !== 0) {
+                const percentOf = (num1 / num2) * 100;
+                categories.basicPercentages.calculations.push({
+                    title: 'Number 1 as % of Number 2',
+                    value: `${formatNumber(percentOf)}%`,
+                    formula: `(${formatNumber(num1)} ÷ ${formatNumber(num2)}) × 100`,
+                    description: 'What percentage is the first number of the second?'
+                });
+            }
+
+            if (num1 !== 0) {
+                const percentOf2 = (num2 / num1) * 100;
+                categories.basicPercentages.calculations.push({
+                    title: 'Number 2 as % of Number 1',
+                    value: `${formatNumber(percentOf2)}%`,
+                    formula: `(${formatNumber(num2)} ÷ ${formatNumber(num1)}) × 100`,
+                    description: 'What percentage is the second number of the first?'
+                });
+            }
+
+            // What is num2% of num1?
+            const num2PercentOfNum1 = (num2 / 100) * num1;
+            categories.basicPercentages.calculations.push({
+                title: 'Number 2% of Number 1',
+                value: `${formatNumber(num2PercentOfNum1)}`,
+                formula: `${formatNumber(num1)} × (${formatNumber(num2)} ÷ 100)`,
+                description: 'Treat number 2 as a percentage and apply it to number 1'
+            });
+
+            // What is num1% of num2?
+            const num1PercentOfNum2 = (num1 / 100) * num2;
+            categories.basicPercentages.calculations.push({
+                title: 'Number 1% of Number 2',
+                value: `${formatNumber(num1PercentOfNum2)}`,
+                formula: `${formatNumber(num2)} × (${formatNumber(num1)} ÷ 100)`,
+                description: 'Treat number 1 as a percentage and apply it to number 2'
+            });
+
+            // PERCENTAGE CHANGE & GROWTH
+            if (num1 !== 0) {
+                const percentChange = ((num2 - num1) / Math.abs(num1)) * 100;
+                categories.percentageChange.calculations.push({
+                    title: 'Percentage Change (1→2)',
+                    value: `${percentChange >= 0 ? '+' : ''}${formatNumber(percentChange)}%`,
+                    formula: `((${formatNumber(num2)} - ${formatNumber(num1)}) ÷ |${formatNumber(num1)}|) × 100`,
+                    description: 'Percentage increase or decrease from number 1 to number 2',
+                    valueClass: getValueClass(percentChange)
+                });
+            }
+
+            if (num2 !== 0) {
+                const percentChange2 = ((num1 - num2) / Math.abs(num2)) * 100;
+                categories.percentageChange.calculations.push({
+                    title: 'Percentage Change (2→1)',
+                    value: `${percentChange2 >= 0 ? '+' : ''}${formatNumber(percentChange2)}%`,
+                    formula: `((${formatNumber(num1)} - ${formatNumber(num2)}) ÷ |${formatNumber(num2)}|) × 100`,
+                    description: 'Percentage increase or decrease from number 2 to number 1',
+                    valueClass: getValueClass(percentChange2)
+                });
+            }
+
+            if (num1 !== 0) {
+                const growthRate = ((num2 - num1) / num1) * 100;
+                categories.percentageChange.calculations.push({
+                    title: 'Growth Rate (1 as base)',
+                    value: `${growthRate >= 0 ? '+' : ''}${formatNumber(growthRate)}%`,
+                    formula: `((${formatNumber(num2)} - ${formatNumber(num1)}) ÷ ${formatNumber(num1)}) × 100`,
+                    description: 'Growth rate treating number 1 as the base',
+                    valueClass: getValueClass(growthRate)
+                });
+            }
+
+            if (num2 !== 0) {
+                const growthRate2 = ((num1 - num2) / num2) * 100;
+                categories.percentageChange.calculations.push({
+                    title: 'Growth Rate (2 as base)',
+                    value: `${growthRate2 >= 0 ? '+' : ''}${formatNumber(growthRate2)}%`,
+                    formula: `((${formatNumber(num1)} - ${formatNumber(num2)}) ÷ ${formatNumber(num2)}) × 100`,
+                    description: 'Growth rate treating number 2 as the base',
+                    valueClass: getValueClass(growthRate2)
+                });
+            }
+
+            // RATIOS & PROPORTIONS
+            if (num2 !== 0) {
+                const ratio = num1 / num2;
+                categories.ratiosAndProportions.calculations.push({
+                    title: 'Ratio (1:2)',
+                    value: `${formatNumber(ratio)}:1`,
+                    formula: `${formatNumber(num1)} ÷ ${formatNumber(num2)}`,
+                    description: 'Ratio of number 1 to number 2'
+                });
+            }
+
+            if (num1 !== 0) {
+                const ratio2 = num2 / num1;
+                categories.ratiosAndProportions.calculations.push({
+                    title: 'Ratio (2:1)',
+                    value: `${formatNumber(ratio2)}:1`,
+                    formula: `${formatNumber(num2)} ÷ ${formatNumber(num1)}`,
+                    description: 'Ratio of number 2 to number 1'
+                });
+            }
+
+            const sum = num1 + num2;
+            if (sum !== 0) {
+                const proportion1 = (num1 / sum) * 100;
+                categories.ratiosAndProportions.calculations.push({
+                    title: 'Proportion of Number 1',
+                    value: `${formatNumber(proportion1)}%`,
+                    formula: `(${formatNumber(num1)} ÷ ${formatNumber(sum)}) × 100`,
+                    description: 'Number 1 as percentage of the total sum'
+                });
+
+                const proportion2 = (num2 / sum) * 100;
+                categories.ratiosAndProportions.calculations.push({
+                    title: 'Proportion of Number 2',
+                    value: `${formatNumber(proportion2)}%`,
+                    formula: `(${formatNumber(num2)} ÷ ${formatNumber(sum)}) × 100`,
+                    description: 'Number 2 as percentage of the total sum'
+                });
+            }
+
+            // Simplified ratio
+            const gcd = (a, b) => {
+                a = Math.abs(Math.round(a * 1000));
+                b = Math.abs(Math.round(b * 1000));
+                while (b !== 0) {
+                    let t = b;
+                    b = a % b;
+                    a = t;
+                }
+                return a;
+            };
+
+            if (num1 !== 0 && num2 !== 0) {
+                const divisor = gcd(num1, num2);
+                const simplifiedNum1 = Math.round(num1 * 1000) / divisor;
+                const simplifiedNum2 = Math.round(num2 * 1000) / divisor;
+                categories.ratiosAndProportions.calculations.push({
+                    title: 'Simplified Ratio',
+                    value: `${formatNumber(simplifiedNum1)}:${formatNumber(simplifiedNum2)}`,
+                    formula: `GCD simplification of ${formatNumber(num1)}:${formatNumber(num2)}`,
+                    description: 'Ratio reduced to lowest terms'
+                });
+            }
+
+            // BASIC ARITHMETIC
+            categories.basicArithmetic.calculations.push({
+                title: 'Sum',
+                value: `${formatNumber(sum)}`,
+                formula: `${formatNumber(num1)} + ${formatNumber(num2)}`,
+                description: 'Addition of both numbers'
+            });
+
+            const difference = num1 - num2;
+            categories.basicArithmetic.calculations.push({
+                title: 'Difference (1 - 2)',
+                value: `${formatNumber(difference)}`,
+                formula: `${formatNumber(num1)} - ${formatNumber(num2)}`,
+                description: 'Subtraction: number 1 minus number 2',
+                valueClass: getValueClass(difference)
+            });
+
+            const difference2 = num2 - num1;
+            categories.basicArithmetic.calculations.push({
+                title: 'Difference (2 - 1)',
+                value: `${formatNumber(difference2)}`,
+                formula: `${formatNumber(num2)} - ${formatNumber(num1)}`,
+                description: 'Subtraction: number 2 minus number 1',
+                valueClass: getValueClass(difference2)
+            });
+
+            const product = num1 * num2;
+            categories.basicArithmetic.calculations.push({
+                title: 'Product',
+                value: `${formatNumber(product)}`,
+                formula: `${formatNumber(num1)} × ${formatNumber(num2)}`,
+                description: 'Multiplication of both numbers'
+            });
+
+            if (num2 !== 0) {
+                const quotient = num1 / num2;
+                categories.basicArithmetic.calculations.push({
+                    title: 'Quotient (1 ÷ 2)',
+                    value: `${formatNumber(quotient)}`,
+                    formula: `${formatNumber(num1)} ÷ ${formatNumber(num2)}`,
+                    description: 'Division: number 1 divided by number 2'
+                });
+            }
+
+            if (num1 !== 0) {
+                const quotient2 = num2 / num1;
+                categories.basicArithmetic.calculations.push({
+                    title: 'Quotient (2 ÷ 1)',
+                    value: `${formatNumber(quotient2)}`,
+                    formula: `${formatNumber(num2)} ÷ ${formatNumber(num1)}`,
+                    description: 'Division: number 2 divided by number 1'
+                });
+            }
+
+            // ADVANCED CALCULATIONS
+            const average = (num1 + num2) / 2;
+            categories.advancedCalculations.calculations.push({
+                title: 'Average (Mean)',
+                value: `${formatNumber(average)}`,
+                formula: `(${formatNumber(num1)} + ${formatNumber(num2)}) ÷ 2`,
+                description: 'Arithmetic mean of both numbers'
+            });
+
+            const geometricMean = Math.sqrt(Math.abs(num1 * num2)) * (num1 * num2 < 0 ? -1 : 1);
+            categories.advancedCalculations.calculations.push({
+                title: 'Geometric Mean',
+                value: `${formatNumber(geometricMean)}`,
+                formula: `√(${formatNumber(num1)} × ${formatNumber(num2)})`,
+                description: 'Square root of the product'
+            });
+
+            if (num1 !== 0 && num2 !== 0 && (num1 > 0) === (num2 > 0)) {
+                const harmonicMean = 2 / ((1 / num1) + (1 / num2));
+                categories.advancedCalculations.calculations.push({
+                    title: 'Harmonic Mean',
+                    value: `${formatNumber(harmonicMean)}`,
+                    formula: `2 ÷ ((1 ÷ ${formatNumber(num1)}) + (1 ÷ ${formatNumber(num2)}))`,
+                    description: 'Reciprocal of the average of reciprocals'
+                });
+            }
+
+            const midpoint = (num1 + num2) / 2;
+            categories.advancedCalculations.calculations.push({
+                title: 'Midpoint',
+                value: `${formatNumber(midpoint)}`,
+                formula: `(${formatNumber(num1)} + ${formatNumber(num2)}) ÷ 2`,
+                description: 'Point exactly between both numbers'
+            });
+
+            const range = Math.abs(num1 - num2);
+            categories.advancedCalculations.calculations.push({
+                title: 'Range',
+                value: `${formatNumber(range)}`,
+                formula: `|${formatNumber(num1)} - ${formatNumber(num2)}|`,
+                description: 'Absolute difference between numbers'
+            });
+
+            if (num1 !== 0) {
+                const num2Power = Math.pow(num1, num2);
+                if (isFinite(num2Power) && !isNaN(num2Power)) {
+                    categories.advancedCalculations.calculations.push({
+                        title: 'Power (1^2)',
+                        value: `${formatNumber(num2Power)}`,
+                        formula: `${formatNumber(num1)}^${formatNumber(num2)}`,
+                        description: 'Number 1 raised to the power of number 2'
+                    });
+                }
+            }
+
+            if (num2 !== 0) {
+                const num1Power = Math.pow(num2, num1);
+                if (isFinite(num1Power) && !isNaN(num1Power)) {
+                    categories.advancedCalculations.calculations.push({
+                        title: 'Power (2^1)',
+                        value: `${formatNumber(num1Power)}`,
+                        formula: `${formatNumber(num2)}^${formatNumber(num1)}`,
+                        description: 'Number 2 raised to the power of number 1'
+                    });
+                }
+            }
+
+            // COMPARISONS & DIFFERENCES
+            const absDiff = Math.abs(num1 - num2);
+            categories.comparisons.calculations.push({
+                title: 'Absolute Difference',
+                value: `${formatNumber(absDiff)}`,
+                formula: `|${formatNumber(num1)} - ${formatNumber(num2)}|`,
+description: 'Distance between the two numbers'
+});
+          
+          if (num1 + num2 !== 0) {
+            const percentDiffAvg = (Math.abs(num1 - num2) / ((num1 + num2) / 2)) * 100;
+            categories.comparisons.calculations.push({
+                title: 'Percentage Difference',
+                value: `${formatNumber(percentDiffAvg)}%`,
+                formula: `(|${formatNumber(num1)} - ${formatNumber(num2)}| ÷ avg) × 100`,
+                description: 'Difference relative to average'
+            });
+        }
+
+        const larger = Math.max(num1, num2);
+        const smaller = Math.min(num1, num2);
+        categories.comparisons.calculations.push({
+            title: 'Larger Number',
+            value: `${formatNumber(larger)}`,
+            formula: `max(${formatNumber(num1)}, ${formatNumber(num2)})`,
+            description: 'The greater of the two numbers'
+        });
+
+        categories.comparisons.calculations.push({
+            title: 'Smaller Number',
+            value: `${formatNumber(smaller)}`,
+            formula: `min(${formatNumber(num1)}, ${formatNumber(num2)})`,
+            description: 'The lesser of the two numbers'
+        });
+
+        if (larger !== 0) {
+            const timesLarger = larger / smaller;
+            categories.comparisons.calculations.push({
+                title: 'Times Larger',
+                value: `${formatNumber(timesLarger)}×`,
+                formula: `${formatNumber(larger)} ÷ ${formatNumber(smaller)}`,
+                description: 'How many times larger is the bigger number'
+            });
+        }
+
+        if (average !== 0) {
+            const deviation1 = ((num1 - average) / average) * 100;
+            const deviation2 = ((num2 - average) / average) * 100;
+            categories.comparisons.calculations.push({
+                title: 'Deviation of Number 1',
+                value: `${deviation1 >= 0 ? '+' : ''}${formatNumber(deviation1)}%`,
+                formula: `((${formatNumber(num1)} - ${formatNumber(average)}) ÷ ${formatNumber(average)}) × 100`,
+                description: 'How far number 1 is from the average',
+                valueClass: getValueClass(deviation1)
+            });
+
+            categories.comparisons.calculations.push({
+                title: 'Deviation of Number 2',
+                value: `${deviation2 >= 0 ? '+' : ''}${formatNumber(deviation2)}%`,
+                formula: `((${formatNumber(num2)} - ${formatNumber(average)}) ÷ ${formatNumber(average)}) × 100`,
+                description: 'How far number 2 is from the average',
+                valueClass: getValueClass(deviation2)
+            });
+        }
+
+        // Count total calculations
+        let totalCalculations = 0;
+        Object.values(categories).forEach(cat => {
+            totalCalculations += cat.calculations.length;
+        });
+
+        // Generate HTML
+        let html = `
+            <div class="stats-summary">
+                <div class="stat-item">
+                    <div class="stat-label">Total Calculations</div>
+                    <div class="stat-value">${totalCalculations}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Number 1</div>
+                    <div class="stat-value">${formatNumber(num1)}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Number 2</div>
+                    <div class="stat-value">${formatNumber(num2)}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Categories</div>
+                    <div class="stat-value">${Object.keys(categories).length}</div>
+                </div>
+            </div>
+        `;
+
+        // Generate category sections
+        Object.values(categories).forEach(category => {
+            if (category.calculations.length > 0) {
+                html += `
+                    <div class="category-section">
+                        <div class="category-header">
+                            <div class="category-icon">${category.icon}</div>
+                            <div class="category-title">${category.title}</div>
+                            <div class="category-count">${category.calculations.length}</div>
+                        </div>
+                        <div class="results-grid">
+                            ${category.calculations.map(calc => `
+                                <div class="result-card">
+                                    <h3>${calc.title}</h3>
+                                    <div class="result-value ${calc.valueClass || ''}">${calc.value}</div>
+                                    <div class="result-formula">${calc.formula}</div>
+                                    ${calc.description ? `<div class="result-description">${calc.description}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        resultsContainer.innerHTML = html;
+    }
+
+    // Add event listeners for real-time updates
+    number1Input.addEventListener('input', calculatePercentages);
+    number2Input.addEventListener('input', calculatePercentages);
+
+    // Initial calculation (will show empty state)
+    calculatePercentages();
+</script>
