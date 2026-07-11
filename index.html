@@ -207,6 +207,71 @@ input[type="number"]{ -moz-appearance:textfield; }
 .btn.primary{ border-color: var(--brass-dim); color: var(--brass-bright); }
 .btn.primary:hover{ border-color: var(--brass); background: rgba(201,162,75,0.08); }
 
+/* ===== Search bar ===== */
+.search-bar{
+  max-width: 1200px;
+  margin: 0 auto 1.5rem;
+  position: relative;
+}
+
+.search-bar .search-icon{
+  position:absolute;
+  left: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 1rem;
+  pointer-events:none;
+}
+
+#searchInput{
+  width:100%;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family:'Inter', sans-serif;
+  font-size: 0.95rem;
+  padding: 0.85rem 2.75rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  box-shadow: 0 10px 30px var(--shadow);
+}
+
+#searchInput::placeholder{ color: var(--text-dim); }
+
+#searchInput:focus{
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(228,194,115,0.18);
+}
+
+.search-clear{
+  position:absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 1rem;
+  cursor:pointer;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  transition: color .2s ease, background .2s ease;
+}
+.search-clear:hover{ color: var(--text); background: rgba(255,255,255,0.06); }
+.search-clear.visible{ display:flex; }
+
+.search-status{
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+  padding-left: 0.2rem;
+}
+
 /* ===== Quick glance strip ===== */
 .glance{
   display:grid;
@@ -244,6 +309,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 .results-section{ padding-bottom: 2rem; }
 
 .channel{ margin-bottom: 1.25rem; }
+.channel.search-hidden{ display:none; }
 
 .channel-header{
   display:flex;
@@ -318,6 +384,7 @@ input[type="number"]{ -moz-appearance:textfield; }
   transition: transform .15s ease, box-shadow .15s ease;
   overflow:hidden;
 }
+.lcd.search-hidden{ display:none; }
 .lcd::after{
   content:'';
   position:absolute; inset:0;
@@ -336,6 +403,13 @@ input[type="number"]{ -moz-appearance:textfield; }
   color: var(--lcd-ink-dim);
   margin-bottom:0.5rem;
   position:relative;
+}
+
+.lcd-title mark, .channel-title mark{
+  background: var(--brass);
+  color: #1a1408;
+  border-radius: 2px;
+  padding: 0 2px;
 }
 
 .lcd-value{
@@ -486,6 +560,12 @@ footer{
     </div>
   </section>
 
+  <div class="search-bar">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="text" id="searchInput" placeholder="Filter results… e.g. &quot;ratio&quot;, &quot;mean&quot;, &quot;change&quot;" autocomplete="off" aria-label="Filter calculation results">
+    <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">✕</button>
+  </div>
+
   <div id="glance"></div>
 
   <section class="results-section" aria-live="polite">
@@ -516,6 +596,8 @@ const toastEl = document.getElementById('toast');
 const swapBtn = document.getElementById('swapBtn');
 const clearBtn = document.getElementById('clearBtn');
 const copyReportBtn = document.getElementById('copyReportBtn');
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
 
 let lastCategories = null;
 let lastNums = { num1: null, num2: null };
@@ -758,12 +840,10 @@ function calculatePercentages(){
 
   // Results
   let html = '';
-  let idx = 0;
   Object.entries(categories).forEach(([key, category]) => {
     if (category.calculations.length === 0) return;
-    idx++;
     html += `
-      <div class="channel" id="channel-${key}">
+      <div class="channel" id="channel-${key}" data-title="${stripTags(category.title).toLowerCase()}">
         <div class="channel-header" role="button" tabindex="0" data-key="${key}" aria-expanded="true">
           <div class="channel-toggle" aria-hidden="true"></div>
           <div class="channel-title">${category.title}</div>
@@ -773,15 +853,17 @@ function calculatePercentages(){
         <div class="channel-body-wrap">
           <div class="channel-body-inner">
             <div class="results-grid">
-              ${category.calculations.map((c, i) => `
-                <div class="lcd" tabindex="0" role="button" data-value="${encodeURIComponent(stripTags(c.value))}" aria-label="${stripTags(c.title)}: ${stripTags(c.value)}. Click to copy.">
+              ${category.calculations.map((c, i) => {
+                const searchText = `${stripTags(c.title)} ${stripTags(c.description||'')} ${stripTags(c.formula)}`.toLowerCase();
+                return `
+                <div class="lcd" tabindex="0" role="button" data-value="${encodeURIComponent(stripTags(c.value))}" data-search="${searchText.replace(/"/g,'&quot;')}" aria-label="${stripTags(c.title)}: ${stripTags(c.value)}. Click to copy.">
                   <div class="lcd-title">${c.title}</div>
                   <div class="lcd-value ${c.valueClass||''}">${c.value}</div>
                   <div class="lcd-formula">${c.formula}</div>
                   ${c.description ? `<div class="lcd-desc">${c.description}</div>` : ''}
                   <div class="copy-flash">Copied ✓</div>
                 </div>
-              `).join('')}
+              `;}).join('')}
             </div>
           </div>
         </div>
@@ -791,6 +873,7 @@ function calculatePercentages(){
   resultsContainer.innerHTML = `<div>${html}</div>`;
   attachCardHandlers();
   attachChannelHandlers();
+  applySearchFilter();
 }
 
 function attachCardHandlers(){
@@ -820,6 +903,62 @@ function attachChannelHandlers(){
 }
 
 function stripTags(str){ return str.replace(/<[^>]*>/g, ''); }
+
+// ===== Live search filter =====
+function applySearchFilter(){
+  const query = searchInput.value.trim().toLowerCase();
+  searchClear.classList.toggle('visible', query.length > 0);
+
+  if (!lastCategories){
+    return;
+  }
+
+  const channels = document.querySelectorAll('.channel');
+  let anyVisible = false;
+
+  channels.forEach(channel => {
+    const cards = channel.querySelectorAll('.lcd');
+    let channelHasMatch = false;
+
+    if (!query){
+      cards.forEach(card => card.classList.remove('search-hidden'));
+      channel.classList.remove('search-hidden');
+      anyVisible = true;
+      return;
+    }
+
+    cards.forEach(card => {
+      const matches = card.dataset.search.includes(query);
+      card.classList.toggle('search-hidden', !matches);
+      if (matches) channelHasMatch = true;
+    });
+
+    channel.classList.toggle('search-hidden', !channelHasMatch);
+    if (channelHasMatch) anyVisible = true;
+  });
+
+  showSearchEmptyState(query && !anyVisible);
+}
+
+function showSearchEmptyState(show){
+  let el = document.getElementById('searchEmptyState');
+  if (show){
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'searchEmptyState';
+      el.className = 'panel';
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">🔍</div>
+          <p>No results match your search</p>
+          <p class="sub">Try a different term, like "ratio", "mean", or "change".</p>
+        </div>`;
+      resultsContainer.appendChild(el);
+    }
+  } else if (el){
+    el.remove();
+  }
+}
 
 function buildReportText(){
   if (!lastCategories) return '';
@@ -856,6 +995,13 @@ copyReportBtn.addEventListener('click', () => {
 
 number1Input.addEventListener('input', calculatePercentages);
 number2Input.addEventListener('input', calculatePercentages);
+
+searchInput.addEventListener('input', applySearchFilter);
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  applySearchFilter();
+  searchInput.focus();
+});
 
 calculatePercentages();
 </script>
